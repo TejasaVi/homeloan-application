@@ -229,6 +229,36 @@ button.secondary:hover {
   gap: 10px;
 }
 
+.balance-estimator {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(170px, 0.7fr);
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: #f8fbff;
+}
+
+.balance-estimator label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.balance-estimator input {
+  width: 100%;
+}
+
+.balance-estimator strong {
+  grid-column: 2;
+  min-height: 1.2em;
+  font-size: 1.15rem;
+}
+
 .metric-card {
   border: 1px solid var(--border);
   border-radius: 18px;
@@ -353,6 +383,14 @@ tbody tr:hover {
   .field-grid,
   .summary-grid {
     grid-template-columns: 1fr;
+  }
+
+  .balance-estimator {
+    grid-template-columns: 1fr;
+  }
+
+  .balance-estimator strong {
+    grid-column: 1;
   }
 
   .section-title-row,
