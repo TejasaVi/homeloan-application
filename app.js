@@ -33,7 +33,10 @@ const DEFAULTS = {
       day: 1,
     })),
   ],
-  rateChanges: [{ dateInput: "2026-09-15", rate: 7.8 }],
+  rateChanges: [
+    { dateInput: "2026-09-15", rate: 7.8 },
+    { dateInput: "2026-12-15", rate: 8.3 },
+  ],
   interestDeductions: [],
   extraPayments: [
     { month: 2, amount: 105275, frequency: "monthly", count: "", dayMode: "last", day: "" },
@@ -54,6 +57,8 @@ const elementIds = [
   "loan-form",
   "reset-button",
   "download-button",
+  "balance-estimate-month",
+  "balance-estimate-result",
   "summary-grid",
   "schedule-body",
   "form-error",
@@ -1314,6 +1319,21 @@ function renderSummary(result) {
   elements["summary-grid"].innerHTML = metrics
     .map(([label, value]) => `<article class="metric-card"><span>${label}</span><strong>${value}</strong></article>`)
     .join("");
+  renderBalanceEstimate(result.rows);
+}
+
+function renderBalanceEstimate(rows) {
+  const selectedMonth = elements["balance-estimate-month"].value;
+  if (!selectedMonth) {
+    elements["balance-estimate-result"].textContent = "Select a month to see its projected month-end balance.";
+    return;
+  }
+
+  const [year, month] = selectedMonth.split("-").map(Number);
+  const row = rows.find((entry) => entry.date.getFullYear() === year && entry.date.getMonth() + 1 === month);
+  elements["balance-estimate-result"].textContent = row
+    ? formatCurrency(row.closingBalance)
+    : "No balance is available for this month in the generated schedule.";
 }
 
 function renderSchedule(rows) {
@@ -1452,6 +1472,9 @@ function initializeCalculator() {
 
     elements["reset-button"].addEventListener("click", resetForm);
     elements["download-button"].addEventListener("click", downloadCsv);
+    const currentMonth = new Date();
+    elements["balance-estimate-month"].value = `${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, "0")}`;
+    elements["balance-estimate-month"].addEventListener("change", () => renderBalanceEstimate(latestSchedule));
     elements["add-disbursement-button"].addEventListener("click", () => {
       addTableRow(elements["disbursement-body"], "disbursement-row", { month: 1, percentage: 0, bankContribution: "", ownContribution: 0, day: 1 });
       calculateAndRender();
