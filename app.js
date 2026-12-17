@@ -33,7 +33,10 @@ const DEFAULTS = {
       day: 1,
     })),
   ],
-  rateChanges: [{ dateInput: "2026-09-15", rate: 7.8 }],
+  rateChanges: [
+    { dateInput: "2026-09-15", rate: 7.8 },
+    { dateInput: "2026-12-15", rate: 8.3 },
+  ],
   interestDeductions: [],
   extraPayments: [
     { month: 2, amount: 105275, frequency: "monthly", count: "", dayMode: "last", day: "" },
