@@ -50,6 +50,7 @@ const DEFAULTS = {
 	{ month: 5, amount: 9500, frequency: "once", count: "", dayMode: "specific", day: 26 },
 	{ month: 5, amount: 100000, frequency: "once", count: "", dayMode: "specific", day: 30 },
 	{ month: 7, amount: 28000, frequency: "once", count: "", dayMode: "specific", day: 11 },
+	{ month: 8, amount: 118000, frequency: "once", count: "", dayMode: "specific", day: 24 },
   ],
 };
 
