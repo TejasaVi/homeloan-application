@@ -32,6 +32,7 @@ const DEFAULTS = {
       ownContribution: 0,
       day: 1,
     })),
+    { month: 27, percentage: 5, bankContribution: 24267, ownContribution: 783098, day: 1 },
   ],
   rateChanges: [
     { dateInput: "2026-09-15", rate: 7.8 },
