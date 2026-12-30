@@ -32,6 +32,7 @@ const DEFAULTS = {
       ownContribution: 0,
       day: 1,
     })),
+    { month: 27, percentage: 5, bankContribution: 24267, ownContribution: 783098, day: 1 },
   ],
   rateChanges: [
     { dateInput: "2026-09-15", rate: 7.8 },
@@ -1285,6 +1286,9 @@ function buildSchedule(values) {
         : Math.max(values.agreementValue - values.loanAmount, 0),
       values.agreementValue,
     ),
+    plannedDisbursementPercentage: isConstruction
+      ? values.disbursements.reduce((total, row) => total + row.percentage, 0)
+      : 100,
     rows,
     firstEmi,
     totalDisbursed,
@@ -1302,10 +1306,12 @@ function buildSchedule(values) {
 function renderSummary(result) {
   const metrics = [
     ["Agreement value", formatCurrency(result.agreementValue)],
-    ["Loan amount opted", `${formatCurrency(result.loanAmount)} (${formatPercent(result.loanAmountPercentage)})`],
+    ["Loan amount entered", `${formatCurrency(result.loanAmount)} (${formatPercent(result.loanAmountPercentage)})`],
     ["Bank eligibility cap", `${formatCurrency(result.eligibleLoanAmount)} (${formatPercent(result.eligibilityPercentage)})`],
     ["Own contribution", `${formatCurrency(result.ownContribution)} (${formatPercent(result.ownContributionPercentage)})`],
-    ["Total disbursed", formatCurrency(result.totalDisbursed)],
+    ["Disbursement plan entered", `${formatPercent(result.plannedDisbursementPercentage)} of agreement value`],
+    ["Projected bank disbursements", formatCurrency(result.totalDisbursed)],
+    ["Loan amount not assigned to a stage", formatCurrency(Math.max(result.loanAmount - result.totalDisbursed, 0))],
     [`Current statement outstanding (${dateFormatter.format(result.currentOutstandingDate)})`, formatCurrency(result.currentOutstandingPrincipal)],
     [`Estimated interest for ${monthYearFormatter.format(result.currentMonthInterestDate)}`, formatCurrency(result.currentMonthEstimatedInterest)],
     ["Starting EMI", formatCurrency(result.firstEmi)],
