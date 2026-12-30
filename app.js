@@ -1310,7 +1310,7 @@ function renderSummary(result) {
     ["Own contribution", `${formatCurrency(result.ownContribution)} (${formatPercent(result.ownContributionPercentage)})`],
     ["Disbursement plan entered", `${formatPercent(result.plannedDisbursementPercentage)} of agreement value`],
     ["Projected bank disbursements", formatCurrency(result.totalDisbursed)],
-    ["Projected undrawn loan amount", formatCurrency(Math.max(result.loanAmount - result.totalDisbursed, 0))],
+    ["Loan amount not assigned to a stage", formatCurrency(Math.max(result.loanAmount - result.totalDisbursed, 0))],
     [`Current statement outstanding (${dateFormatter.format(result.currentOutstandingDate)})`, formatCurrency(result.currentOutstandingPrincipal)],
     [`Estimated interest for ${monthYearFormatter.format(result.currentMonthInterestDate)}`, formatCurrency(result.currentMonthEstimatedInterest)],
     ["Starting EMI", formatCurrency(result.firstEmi)],
