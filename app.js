@@ -59,7 +59,7 @@ const elementIds = [
   "loan-form",
   "reset-button",
   "download-button",
-  "balance-estimate-month",
+  "balance-estimate-date",
   "balance-estimate-result",
   "summary-grid",
   "schedule-body",
@@ -1303,7 +1303,7 @@ function buildSchedule(values) {
   };
 }
 
-function renderSummary(result) {
+function renderSummary(result, values) {
   const metrics = [
     ["Agreement value", formatCurrency(result.agreementValue)],
     ["Loan amount entered", `${formatCurrency(result.loanAmount)} (${formatPercent(result.loanAmountPercentage)})`],
@@ -1326,21 +1326,35 @@ function renderSummary(result) {
   elements["summary-grid"].innerHTML = metrics
     .map(([label, value]) => `<article class="metric-card"><span>${label}</span><strong>${value}</strong></article>`)
     .join("");
-  renderBalanceEstimate(result.rows);
+  renderBalanceEstimate(result.rows, values);
 }
 
-function renderBalanceEstimate(rows) {
-  const selectedMonth = elements["balance-estimate-month"].value;
-  if (!selectedMonth) {
-    elements["balance-estimate-result"].textContent = "Select a month to see its projected month-end balance.";
+function renderBalanceEstimate(rows, values) {
+  const selectedDateValue = elements["balance-estimate-date"].value;
+  if (!selectedDateValue) {
+    elements["balance-estimate-result"].textContent = "Choose a date to see the projected statement balance on that date.";
     return;
   }
 
-  const [year, month] = selectedMonth.split("-").map(Number);
-  const row = rows.find((entry) => entry.date.getFullYear() === year && entry.date.getMonth() + 1 === month);
-  elements["balance-estimate-result"].textContent = row
-    ? formatCurrency(row.closingBalance)
-    : "No balance is available for this month in the generated schedule.";
+  const selectedDate = new Date(`${selectedDateValue}T00:00:00`);
+  const firstPeriodStart = rows[0]?.periodStart;
+  if (firstPeriodStart && selectedDate < firstPeriodStart) {
+    elements["balance-estimate-result"].textContent = `${formatCurrency(0)} on ${dateFormatter.format(selectedDate)}`;
+    return;
+  }
+
+  const lastRow = rows.at(-1);
+  if (lastRow && selectedDate > lastRow.periodEnd && lastRow.closingBalance > 0.01) {
+    elements["balance-estimate-result"].textContent = "The selected date is outside the generated schedule.";
+    return;
+  }
+
+  const disbursements = values.propertyStatus === "construction"
+    ? expandDisbursements(values.disbursements, values.startMonth, values.agreementValue)
+    : [];
+  const extraPayments = expandExtraPayments(values.extraPayments, values.loanDuration * 12, values.startMonth, values.emiDay);
+  const snapshot = getCurrentLoanSnapshot(values, rows, disbursements, extraPayments, selectedDate);
+  elements["balance-estimate-result"].textContent = `${formatCurrency(snapshot.currentOutstandingPrincipal)} on ${dateFormatter.format(selectedDate)}`;
 }
 
 function renderSchedule(rows) {
@@ -1384,7 +1398,7 @@ function calculateAndRender() {
 
   showError("");
   const result = buildSchedule(values);
-  renderSummary(result);
+  renderSummary(result, values);
   renderSchedule(result.rows);
 }
 
@@ -1479,9 +1493,7 @@ function initializeCalculator() {
 
     elements["reset-button"].addEventListener("click", resetForm);
     elements["download-button"].addEventListener("click", downloadCsv);
-    const currentMonth = new Date();
-    elements["balance-estimate-month"].value = `${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, "0")}`;
-    elements["balance-estimate-month"].addEventListener("change", () => renderBalanceEstimate(latestSchedule));
+    elements["balance-estimate-date"].addEventListener("change", () => renderBalanceEstimate(latestSchedule, readFormValues()));
     elements["add-disbursement-button"].addEventListener("click", () => {
       addTableRow(elements["disbursement-body"], "disbursement-row", { month: 1, percentage: 0, bankContribution: "", ownContribution: 0, day: 1 });
       calculateAndRender();
